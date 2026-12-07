@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Shops near you · Products & Stores</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--card:#fff;--card2:#f4f4f5;--ink:#111;--soft:#666;--line:#e4e4e7;--accent:#111;--on:#fff;--sh:0 1px 3px rgba(0,0,0,.06),0 6px 16px rgba(0,0,0,.04)}
+@media (prefers-color-scheme: dark){:root{--bg:#0d0d0f;--card:#161618;--card2:#1e1e21;--ink:#fff;--soft:#a1a1aa;--line:#2e2e33;--accent:#fff;--on:#111;--sh:0 1px 3px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+.app{max-width:760px;margin:0 auto;padding:18px 14px}
+header h1{font-size:22px;margin:0}
+header .sub{font-size:12px;color:var(--soft);margin-top:3px}
+.where{font-size:12px;color:var(--soft);margin:8px 0 14px}
+.totals{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.gt{flex:1;min-width:110px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.gt .l{font-size:11px;color:var(--soft)}
+.gt .v{font-size:19px;font-weight:800;margin-top:3px}
+input.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;margin-bottom:12px}
+input.search:focus{outline:2px solid var(--accent);outline-offset:1px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card2);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;margin-bottom:12px;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;box-shadow:var(--sh);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:5px}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.card.low::before{background:var(--ink)}
+.name{font-weight:700;font-size:15px;word-break:break-word}
+.meta{font-size:12px;color:var(--soft)}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;align-self:flex-start;border:1px solid var(--line);background:var(--card2)}
+.badge.low{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.val{font-weight:700;font-size:13px}
+.sec{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--soft);margin:18px 2px 8px}
+.empty{text-align:center;color:var(--soft);padding:36px 16px;font-size:14px}
+.store{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:8px;cursor:pointer;box-shadow:var(--sh)}
+.store.near{border-left:4px solid var(--ink)}
+.store .km{margin-left:auto;font-weight:800;font-size:14px;white-space:nowrap}
+.store .tx{min-width:0;flex:1}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+.nav button{flex:1;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;font-size:14px;background:var(--card2);color:var(--soft);cursor:pointer}
+.nav button.on{background:var(--accent);color:var(--on)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 id="title">Products &amp; Stores</h1>
+    <div class="sub">Aap ke kareeb ki shops, nearest pehle</div>
+  </header>
+  <div class="where" id="where">Aap ki location dhoondi ja rahi hai…</div>
+
+  <section id="v-products">
+    <div class="totals">
+      <div class="gt"><div class="l">Products</div><div class="v" id="t-prod">0</div></div>
+      <div class="gt"><div class="l">Total stock</div><div class="v" id="t-stock">0</div></div>
+      <div class="gt"><div class="l">Shops</div><div class="v" id="t-shops">0</div></div>
+    </div>
+    <input class="search" id="q" type="search" placeholder="Product ya shop ka naam likhein…" autocomplete="off">
+    <div id="chip" hidden></div>
+    <div class="grid" id="plist"><div class="empty" style="grid-column:1/-1">Loading…</div></div>
+  </section>
+
+  <section id="v-stores" hidden>
+    <div class="totals"><div class="gt"><div class="l">Stores</div><div class="v" id="t-stores">0</div></div></div>
+    <div id="slist"><div class="empty">Loading…</div></div>
+  </section>
+</div>
+
+<nav class="nav">
+  <button id="nav-p" class="on">Products</button>
+  <button id="nav-s">Stores</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const R = n => 'Rs ' + Math.round(Number(n) || 0).toLocaleString('en-US');
+const RESTOCK = 5;                       // stock this low or lower = restock needed (same rule as the app)
+let me = null;                           // { city, country, lat, lng } from the IP
+let shops = null;                        // rows from public_shops(); null = not loaded / failed
+let view = 'products', storeFilter = null;
+
+const hasPos = o => !!o && o.lat != null && o.lng != null && isFinite(o.lat) && isFinite(o.lng);
+// Haversine: distance in km between two points on Earth
+function km(a, b) {
+  const T = Math.PI / 180, dLat = (b.lat - a.lat) * T, dLng = (b.lng - a.lng) * T;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * T) * Math.cos(b.lat * T) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+async function locate() {
+  const get = async (u, f) => {
+    try {
+      const c = new AbortController(); setTimeout(() => c.abort(), 5000);
+      const r = await fetch(u, { signal: c.signal }); return r.ok ? f(await r.json()) : null;
+    } catch (e) { return null; }
+  };
+  let g = await get('https://get.geojs.io/v1/ip/geo.json', j => ({ city: j.city, country: j.country, lat: parseFloat(j.latitude), lng: parseFloat(j.longitude) }));
+  if (!hasPos(g)) g = await get('https://ipwho.is/', j => j.success === false ? null : ({ city: j.city, country: j.country, lat: Number(j.latitude), lng: Number(j.longitude) }));
+  me = hasPos(g) ? g : null;
+  const place = me ? [me.city, me.country].filter(Boolean).join(', ') : '';
+  $('where').textContent = place ? 'Aap ki location (IP se): ' + place : 'Location nahi mili, shops naam ke hisab se dikh rahi hain';
+  render();
+}
+
+async function loadShops() {
+  try {
+    if (!window.supabase || !window.KHATA_CFG) throw new Error('config');
+    const sb = window.supabase.createClient(KHATA_CFG.URL, KHATA_CFG.KEY, { auth: { persistSession: false } });
+    const { data, error } = await sb.rpc('public_shops');
+    if (error) throw error;
+    shops = data || [];
+  } catch (e) { shops = null; }
+  render();
+}
+
+// Shops with their distance from this customer, nearest first. Shops without a location go last.
+function sortedShops() {
+  return (shops || []).map(s => ({ ...s, km: hasPos(me) && hasPos(s) ? km(me, s) : null }))
+    .sort((a, b) => (a.km == null) - (b.km == null) || (a.km || 0) - (b.km || 0) || String(a.shop_name).localeCompare(String(b.shop_name)));
+}
+
+function renderProducts(list) {
+  let prods = [];
+  list.forEach(s => (s.products || []).forEach(p => prods.push({
+    name: String(p.name || ''), qty: Number(p.qty) || 0, price: Number(p.price) || 0,
+    shop: s.shop_name, sid: s.username, km: s.km
+  })));
+  // nearest store's products first, then by name
+  prods.sort((a, b) => (a.km == null) - (b.km == null) || (a.km || 0) - (b.km || 0) || a.name.localeCompare(b.name));
+  if (storeFilter) prods = prods.filter(p => p.sid === storeFilter);
+  const q = $('q').value.trim().toLowerCase();
+  if (q) prods = prods.filter(p => p.name.toLowerCase().includes(q) || String(p.shop).toLowerCase().includes(q));
+
+  $('t-prod').textContent = prods.length;
+  $('t-stock').textContent = prods.reduce((a, p) => a + p.qty, 0).toLocaleString('en-US');
+  $('t-shops').textContent = list.length;
+
+  const sf = storeFilter && list.find(s => s.username === storeFilter);
+  $('chip').hidden = !sf;
+  if (sf) { $('chip').innerHTML = ''; const c = document.createElement('span'); c.className = 'chip'; c.textContent = 'Sirf: ' + sf.shop_name + '  ✕'; c.onclick = () => { storeFilter = null; render(); }; $('chip').appendChild(c); }
+
+  $('plist').innerHTML = prods.length ? prods.map(p => {
+    const low = p.qty <= RESTOCK;
+    return '<div class="card' + (low ? ' low' : '') + '">' +
+      '<div class="name">' + esc(p.name) + '</div>' +
+      '<div class="meta">' + esc(p.shop) + (p.km != null ? ' · ' + p.km.toFixed(1) + ' km' : '') + '</div>' +
+      '<div class="meta">Stock: ' + p.qty + ' · Rate: ' + R(p.price) + '</div>' +
+      '<span class="badge' + (low ? ' low' : '') + '">' + (low ? 'Restock Needed' : 'In Stock') + '</span>' +
+      '<div class="val">Value: ' + R(p.qty * p.price) + '</div>' +
+      '</div>';
+  }).join('') : '<div class="empty" style="grid-column:1/-1">' +
+    (shops === null ? 'Shops load nahi ho sake. Internet check karein.' : (list.length ? 'Koi product nahi mila.' : 'Abhi koi shop register nahi hua.')) + '</div>';
+}
+
+function renderStores(list) {
+  $('t-stores').textContent = list.length;
+  const near = list.filter(s => s.km != null), far = list.filter(s => s.km == null);
+  const card = (s, i) => '<div class="store' + (i === 0 && s.km != null ? ' near' : '') + '" data-sid="' + esc(s.username) + '">' +
+    '<div class="tx"><div class="name">' + esc(s.shop_name) + (i === 0 && s.km != null ? ' <span class="badge">Sab se kareeb</span>' : '') + '</div>' +
+    '<div class="meta">' + esc(s.username) + ' · ' + esc([s.city, s.country].filter(Boolean).join(', ') || 'Location unknown') +
+    ' · ' + (s.products || []).length + ' products</div></div>' +
+    '<div class="km">' + (s.km != null ? s.km.toFixed(1) + ' km' : '') + '</div></div>';
+  $('slist').innerHTML = list.length
+    ? near.map(card).join('') + (far.length ? '<div class="sec">Location unknown</div>' + far.map(card).join('') : '')
+    : '<div class="empty">' + (shops === null ? 'Stores load nahi ho sake.' : 'Abhi koi store register nahi hua.') + '</div>';
+}
+
+function render() {
+  const list = sortedShops();
+  renderProducts(list);
+  renderStores(list);
+}
+
+function setView(v) {
+  view = v;
+  $('v-products').hidden = v !== 'products'; $('v-stores').hidden = v !== 'stores';
+  $('nav-p').classList.toggle('on', v === 'products'); $('nav-s').classList.toggle('on', v === 'stores');
+  window.scrollTo(0, 0);
+}
+
+$('nav-p').onclick = () => setView('products');
+$('nav-s').onclick = () => setView('stores');
+$('q').addEventListener('input', render);
+$('slist').addEventListener('click', e => {           // tap a store: show its products
+  const el = e.target.closest('[data-sid]'); if (!el) return;
+  storeFilter = el.getAttribute('data-sid'); setView('products'); render();
+});
+
+render();
+loadShops();
+locate();
+</script>
+</body>
+</html>
